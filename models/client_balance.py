@@ -46,10 +46,8 @@ class ClientBalance(models.Model):
     @api.model
     def refresh_balances(self):
         """Rafraîchit tous les soldes clients"""
-        # Supprimer les anciens
         self.search([]).unlink()
         
-        # Créer pour tous les clients
         clients = self.env['res.partner'].search([('is_company', '=', True)])
         for client in clients:
             self.create({'client_id': client.id})
@@ -57,10 +55,20 @@ class ClientBalance(models.Model):
         return True
     
     def action_view_invoices(self):
+        """Affiche TOUTES les factures du client (payées ET non payées)"""
+        self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
             'name': f'Factures - {self.client_name}',
             'res_model': 'account.move',
             'view_mode': 'list,form',
-            'domain': [('move_type', '=', 'out_invoice'), ('partner_id', '=', self.client_id), ('payment_state', 'in', ['not_paid', 'partial'])],
+            'domain': [
+                ('move_type', '=', 'out_invoice'),
+                ('partner_id', '=', self.client_id.id)
+            ],
+            'context': {
+                'default_move_type': 'out_invoice',
+                'search_default_partner_id': self.client_id.id,
+            },
+            'target': 'current',
         }

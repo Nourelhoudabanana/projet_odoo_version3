@@ -4,13 +4,20 @@
         <field name="name">client.balance.list</field>
         <field name="model">client.balance</field>
         <field name="arch" type="xml">
-            <list string="Soldes Clients" decoration-danger="balance > 0" decoration-success="balance == 0">
+            <list string="Soldes Clients" 
+                  decoration-danger="balance > 0" 
+                  decoration-success="balance == 0">
                 <field name="client_name"/>
                 <field name="balance" widget="monetary" sum="Total"/>
                 <field name="overdue_amount" widget="monetary"/>
                 <field name="last_payment_date"/>
                 <field name="invoice_count"/>
-                <button name="action_view_invoices" type="object" string="Voir factures" icon="fa-list"/>
+                <!-- Bouton pour voir TOUTES les factures -->
+                <button name="action_view_invoices" 
+                        type="object" 
+                        string="Voir toutes les factures" 
+                        icon="fa-list"
+                        class="btn-secondary"/>
             </list>
         </field>
     </record>
@@ -21,7 +28,11 @@
         <field name="view_mode">list</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Suivez les soldes de vos clients
+                📊 Suivez les soldes de vos clients
+            </p>
+            <p>
+                Cliquez sur "Voir toutes les factures" pour consulter l'historique complet
+                des factures d'un client (payées et impayées).
             </p>
         </field>
     </record>

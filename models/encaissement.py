@@ -9,11 +9,28 @@ class EncaissementPayment(models.Model):
     _rec_name = 'reference'
     _order = 'date desc, id desc'
 
+    # ========== MÉTHODE CREATE UNIQUE ==========
     @api.model
     def create(self, vals):
         if vals.get('reference', _('New')) == _('New'):
             vals['reference'] = self.env['ir.sequence'].next_by_code('encaissement.payment') or _('New')
-        return super(EncaissementPayment, self).create(vals)
+        
+        record = super(EncaissementPayment, self).create(vals)
+        
+        # Journal de traçabilité - AUTO
+        try:
+            self.env['payment.traceability.log'].sudo().create({
+                'action': 'Création',
+                'model_name': 'encaissement.payment',
+                'record_id': record.id,
+                'record_name': record.reference,
+                'new_values': f"Paiement créé: {record.amount}€ - {record.payment_method}",
+                'user_id': self.env.user.id,
+            })
+        except Exception:
+            pass  # Ignorer les erreurs si la table n'existe pas encore
+        
+        return record
 
     # ========== CHAMPS PRINCIPAUX ==========
     reference = fields.Char(string='Référence', default=_('New'), readonly=True, tracking=True)
@@ -163,3 +180,48 @@ class EncaissementPayment(models.Model):
         if template:
             template.send_mail(self.id, force_send=True)
         return True
+    
+    # ========== MÉTHODES POUR JOURNAL DE TRACABILITÉ ==========
+    def write(self, vals):
+        """Enregistrement automatique lors de la modification"""
+        changes = []
+        for rec in self:
+            if 'state' in vals and rec.state != vals['state']:
+                changes.append(f"État: {rec.state} → {vals['state']}")
+            if 'amount' in vals and rec.amount != vals['amount']:
+                changes.append(f"Montant: {rec.amount} → {vals['amount']}€")
+        
+        result = super(EncaissementPayment, self).write(vals)
+        
+        if changes:
+            try:
+                self.env['payment.traceability.log'].sudo().create({
+                    'action': 'Modification',
+                    'model_name': 'encaissement.payment',
+                    'record_id': self.id,
+                    'record_name': self.reference,
+                    'old_values': '\n'.join(changes),
+                    'new_values': 'Valeurs mises à jour',
+                    'user_id': self.env.user.id,
+                })
+            except Exception:
+                pass
+        
+        return result
+
+    def unlink(self):
+        """Enregistrement automatique lors de la suppression"""
+        for rec in self:
+            try:
+                self.env['payment.traceability.log'].sudo().create({
+                    'action': 'Suppression',
+                    'model_name': 'encaissement.payment',
+                    'record_id': rec.id,
+                    'record_name': rec.reference,
+                    'old_values': f"Suppression du paiement {rec.reference}",
+                    'user_id': self.env.user.id,
+                })
+            except Exception:
+                pass
+        
+        return super(EncaissementPayment, self).unlink()

@@ -6,14 +6,14 @@
         <field name="category_id" ref="base.module_category_hidden"/>
     </record>
 
-    <!-- Groupe Comptable - Accès complet sans dashboard -->
+    <!-- Groupe Comptable - Accès complet sauf dashboard -->
     <record id="group_finance_comptable" model="res.groups">
         <field name="name">Finance - Comptable</field>
         <field name="category_id" ref="base.module_category_hidden"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
-    <!-- Groupe Direction - Accès lecture seule au dashboard uniquement -->
+    <!-- Groupe Direction - Accès uniquement au dashboard -->
     <record id="group_finance_direction" model="res.groups">
         <field name="name">Finance - Direction</field>
         <field name="category_id" ref="base.module_category_hidden"/>

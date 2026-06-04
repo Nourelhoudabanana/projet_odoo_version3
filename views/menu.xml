@@ -10,29 +10,31 @@
               web_icon="projet_stage_fin_etude,static/description/icon.png"/>
 
     <!-- ================================================ -->
-    <!-- 1. TABLEAU DE BORD - Réservé Comptable + Admin + Direction -->
+    <!-- 1. TABLEAU DE BORD - UNIQUEMENT Admin + Direction -->
+    <!--    (Comptable n'y a PAS accès)                   -->
     <!-- ================================================ -->
     <menuitem id="menu_finance_dashboard"
               name="Tableau de Bord"
               parent="menu_finance_root"
               action="action_finance_dashboard"
-              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              groups="projet_stage_fin_etude.group_finance_admin,projet_stage_fin_etude.group_finance_direction"
               sequence="10"/>
 
     <!-- ================================================ -->
     <!-- 2. ENCAISSEMENTS - Comptable + Admin uniquement -->
+    <!--    (Direction N'A PAS accès)                     -->
     <!-- ================================================ -->
     <menuitem id="menu_finance_encaissement_root"
               name="Encaissements"
               parent="menu_finance_root"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="20"/>
 
     <menuitem id="menu_finance_encaissement_list"
               name="Tous les encaissements"
               parent="menu_finance_encaissement_root"
               action="action_encaissement"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="10"/>
 
     <!-- ================================================ -->
@@ -41,14 +43,14 @@
     <menuitem id="menu_finance_decaissement_root"
               name="Décaissements"
               parent="menu_finance_root"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="30"/>
 
     <menuitem id="menu_finance_decaissement_list"
               name="Tous les décaissements"
               parent="menu_finance_decaissement_root"
               action="action_supplier_payment"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="10"/>
 
     <!-- ================================================ -->
@@ -58,7 +60,7 @@
               name="Factures Clients"
               parent="menu_finance_root"
               action="account.action_move_out_invoice_type"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="40"/>
 
     <!-- ================================================ -->
@@ -68,27 +70,29 @@
               name="Rapprochements"
               parent="menu_finance_root"
               action="action_reconciliation"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="50"/>
 
     <!-- ================================================ -->
-    <!-- 6. SOLDES CLIENTS - Comptable + Admin + Direction (lecture) -->
+    <!-- 6. SOLDES CLIENTS - UNIQUEMENT Comptable + Admin -->
+    <!--    (Direction N'A PAS accès)                     -->
     <!-- ================================================ -->
     <menuitem id="menu_client_balance"
               name="Soldes Clients"
               parent="menu_finance_root"
               action="action_client_balance"
-              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="60"/>
 
     <!-- ================================================ -->
-    <!-- 7. HISTORIQUE DES TRANSACTIONS - Tous -->
+    <!-- 7. HISTORIQUE TRANSACTIONS - Comptable + Admin   -->
+    <!--    (Direction N'A PAS accès)                     -->
     <!-- ================================================ -->
     <menuitem id="menu_transaction_history"
               name="Historique Transactions"
               parent="menu_finance_root"
               action="action_transaction_history"
-              groups="group_finance_comptable,group_finance_admin,group_finance_direction"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="70"/>
 
     <!-- ================================================ -->
@@ -98,7 +102,7 @@
               name="Alertes Retard"
               parent="menu_finance_root"
               action="action_payment_alert"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="80"/>
 
     <!-- ================================================ -->
@@ -108,7 +112,7 @@
               name="Flux de Trésorerie"
               parent="menu_finance_root"
               action="action_cash_flow"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="90"/>
 
     <!-- ================================================ -->
@@ -117,29 +121,35 @@
     <menuitem id="menu_reports_root"
               name="Rapports"
               parent="menu_finance_root"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="100"/>
 
-    <!-- Chaque rapport doit avoir un ID correspondant à l'action report -->
     <menuitem id="menu_report_encaissements"
               name="Rapport des Encaissements"
               parent="menu_reports_root"
               action="report_encaissement_pdf"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="10"/>
 
     <menuitem id="menu_report_decaissements"
               name="Rapport des Décaissements"
               parent="menu_reports_root"
               action="report_decaissement_pdf"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="20"/>
 
     <menuitem id="menu_report_soldes"
               name="Rapport des Soldes Clients"
               parent="menu_reports_root"
               action="report_client_balance_pdf"
-              groups="group_finance_comptable,group_finance_admin"
+              groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
               sequence="30"/>
-
+<!-- 7. VENTES PAR CLIENT - Comptable + Admin         -->
+<!-- ================================================ -->
+<menuitem id="menu_client_sales"
+          name="Ventes par Client"
+          parent="menu_finance_root"
+          action="action_client_sales"
+          groups="projet_stage_fin_etude.group_finance_comptable,projet_stage_fin_etude.group_finance_admin"
+          sequence="65"/>
 </odoo>

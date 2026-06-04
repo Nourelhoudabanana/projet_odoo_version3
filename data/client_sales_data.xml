@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Appel automatique pour remplir les ventes par client -->
+        <function model="client.sales" name="refresh_sales_stats"/>
+    </data>
+</odoo>

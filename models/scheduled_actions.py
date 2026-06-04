@@ -93,30 +93,64 @@ class ScheduledActions(models.Model):
     
     @api.model
     def auto_reconcile_payments(self):
-        """Rapprochement automatique des paiements"""
+        """Rapprochement automatique AMÉLIORÉ des paiements"""
         _logger.info("=== Rapprochement automatique des paiements ===")
         
+        reconciled = 0
+        errors = 0
+        
+        # 1. Rapprocher les paiements confirmés sans factures liées
         unreconciled_payments = self.env['encaissement.payment'].search([
             ('state', '=', 'confirmed'),
             ('invoice_ids', '=', False)
         ])
         
-        reconciled = 0
         for payment in unreconciled_payments:
-            # Chercher les factures impayées du client
-            invoices = self.env['account.move'].search([
-                ('move_type', '=', 'out_invoice'),
-                ('partner_id', '=', payment.partner_id.id),
-                ('payment_state_display', 'in', ['not_paid', 'partial']),
-                ('remaining_amount', '>', 0)
-            ], order='invoice_date_due asc')
-            
-            if invoices:
-                payment.write({'invoice_ids': [(6, 0, invoices.ids)]})
-                payment.action_paid()
-                reconciled += 1
+            try:
+                # Chercher les factures impayées du client
+                invoices = self.env['account.move'].search([
+                    ('move_type', '=', 'out_invoice'),
+                    ('partner_id', '=', payment.partner_id.id),
+                    ('payment_state', 'in', ['not_paid', 'partial']),
+                    ('remaining_amount', '>', 0)
+                ], order='invoice_date_due asc')
+                
+                if invoices:
+                    payment.write({'invoice_ids': [(6, 0, invoices.ids)]})
+                    payment.action_paid()
+                    reconciled += 1
+                    _logger.info(f"✅ Paiement {payment.reference} rapproché avec {len(invoices)} facture(s)")
+            except Exception as e:
+                errors += 1
+                _logger.error(f"❌ Erreur rapprochement {payment.reference}: {e}")
         
-        _logger.info(f"✅ {reconciled} paiements rapprochés automatiquement")
+        # 2. Nettoyer les paiements partiels
+        partial_payments = self.env['encaissement.payment'].search([
+            ('state', '=', 'paid'),
+            ('remaining_to_allocate', '>', 0)
+        ])
+        
+        for payment in partial_payments:
+            try:
+                remaining = payment.remaining_to_allocate
+                if remaining > 0:
+                    # Chercher d'autres factures à payer
+                    other_invoices = self.env['account.move'].search([
+                        ('move_type', '=', 'out_invoice'),
+                        ('partner_id', '=', payment.partner_id.id),
+                        ('payment_state', 'in', ['not_paid', 'partial']),
+                        ('remaining_amount', '>', 0),
+                        ('id', 'not in', payment.invoice_ids.ids)
+                    ], order='invoice_date_due asc', limit=1)
+                    
+                    if other_invoices:
+                        payment.write({'invoice_ids': [(4, other_invoices.id)]})
+                        reconciled += 1
+                        _logger.info(f"✅ Paiement partiel {payment.reference} complété avec facture {other_invoices.name}")
+            except Exception as e:
+                _logger.error(f"❌ Erreur paiement partiel {payment.reference}: {e}")
+        
+        _logger.info(f"✅ Rapprochement terminé: {reconciled} succès, {errors} erreurs")
         return reconciled
     
     @api.model

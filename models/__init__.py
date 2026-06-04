@@ -1,4 +1,5 @@
 from . import encaissement
+from . import account_payment
 from . import supplier_payment
 from . import invoice
 from . import dashboard
@@ -10,3 +11,4 @@ from . import transaction_history
 from . import client_balance
 from . import scheduled_actions
 from . import traceability_log
+from . import client_sales
